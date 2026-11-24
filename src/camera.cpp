@@ -24,6 +24,9 @@ void initCamera(Camera2D& camera) {
 void cameraMovement(Camera2D& camera, const GameMap& map) {
     float dt = GetFrameTime();
 
+    // Keep the camera target in the middle of the window, even after it's resized
+    camera.offset = {GetScreenWidth() * 0.5f, GetScreenHeight() * 0.5f};
+
     // Regular offset
     if (IsKeyDown(KEY_W)) camera.target.y -= cameraSpeed * dt;
     if (IsKeyDown(KEY_S)) camera.target.y += cameraSpeed * dt;
@@ -41,8 +44,11 @@ void cameraMovement(Camera2D& camera, const GameMap& map) {
     camera.target.y = std::clamp(camera.target.y, -0.5f * map.height, 0.5f * map.height);
 
     // zooming in and out
-    if (IsKeyDown(KEY_LEFT_SHIFT) || IsKeyDown(KEY_RIGHT_SHIFT) || GetMouseWheelMove() > 0) camera.zoom += 1.0f * dt;
-    if (IsKeyDown(KEY_SPACE) || GetMouseWheelMove < 0) camera.zoom -= 1.0f * dt;
+    if (IsKeyDown(KEY_LEFT_SHIFT) || IsKeyDown(KEY_RIGHT_SHIFT)) camera.zoom += 1.0f * dt;
+    if (IsKeyDown(KEY_SPACE)) camera.zoom -= 1.0f * dt;
+
+    float wheel = GetMouseWheelMove();
+    if (wheel != 0.0f) camera.zoom *= 1.0f + 0.1f * wheel;
 
     // Clamp zoom levels to prevent inverse/extreme values
     camera.zoom = std::clamp(camera.zoom, 0.1f, 5.0f);

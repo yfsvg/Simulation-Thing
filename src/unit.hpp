@@ -15,9 +15,6 @@ class unit {
 
         Vector2 position;
 
-        // based on allUnitTypes, index into it
-        int currentType;
-
         // Where the unit hangs around while it has nothing to do.
         // Player commands later on just need to move this (and the goal) somewhere else.
         Vector2 idleAnchor;
@@ -28,13 +25,15 @@ class unit {
         float personalSpace; // radius at which repulsion kicks in
         float repelStrength; // How powerful the repulsion is
 
-        unit(int id, Vector2 position, int typeInp);
+        unit(int id, Vector2 position);
 
         void tickUpdate(float deltaTime, const std::vector<unit>& allUnits, GameMap& map);
         void draw() const;
 
         Vector2 getPosition() const;
         int getID() const;
+
+        bool selected;
 
     private:
         float size;

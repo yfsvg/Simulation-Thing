@@ -1,8 +1,10 @@
 Things to do in the near future:
 1. Lay down the groundwork for easier game dev
-    - Use a game struct that can be accessed instead of using global variables. Done through the game.hpp file, shared header
+    - Use a game struct that can be accessed instead of using global variables. Done through the game.hpp file, shared header (DONE)
     - Draw only what is visible instead of using drawBG to draw 160,000 fog rectangles every time. (DONE)
     - Adding scroll wheel zoom (DONE)
+
+Make the map
 
 2. Selection and move orders
     - Dragging over an area to select multiple bots

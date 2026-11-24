@@ -16,14 +16,11 @@ std::vector<std::string> allUnitTypes = {
     "Hauler"
 };
 
-static const Color unitTypeColors[] = {WHITE, RED, GREEN, BLUE};
 
-
-unit::unit(int inputId, Vector2 inputPosition, int typeInput) {
+unit::unit(int inputId, Vector2 inputPosition) {
     position = inputPosition;
     id = inputId;
     idAsString = std::to_string(id);
-    currentType = typeInput;
 
     size = 45.0f;
     direction = (float)randomNum(0, 359);
@@ -38,6 +35,8 @@ unit::unit(int inputId, Vector2 inputPosition, int typeInput) {
     idleRadius = 100.0f;
     pickIdleGoal();
     currentDirectionalGoal = direction;
+
+    selected = false;
 }
 
 
@@ -53,7 +52,12 @@ int unit::getID() const {
 void unit::draw() const {
     Rectangle drawingUnit = {position.x, position.y, size, size};
     Vector2 drawingUnitOrigin = {size / 2.0f, size / 2.0f};
-    DrawRectanglePro(drawingUnit, drawingUnitOrigin, direction, unitTypeColors[currentType]);
+    // DrawRectanglePro(drawingUnit, drawingUnitOrigin, direction, unitTypeColors[currentType]);
+    if (selected) {
+        DrawRectanglePro(drawingUnit, drawingUnitOrigin, direction, GREEN);
+    } else {
+        DrawRectanglePro(drawingUnit, drawingUnitOrigin, direction, WHITE);
+    }
 
     int fontSize = 20;
     int textWidth = MeasureText(idAsString.c_str(), fontSize);

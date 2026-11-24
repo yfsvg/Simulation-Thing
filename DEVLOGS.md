@@ -43,4 +43,7 @@ Ended up kind of procrastinating today, but I got some stuff done with unifying 
 # September 20-23rd
 Sorry, not a ton of progress recently due to a sudden increase schoolwork as well as other things in life but I've been approaching a big problem that did warrant a lot of work. That being the issue with my algorithm not really understanding how to properly assign tasks to units lol. I redid the task assignment such that each unit gets equal work, and then made it so that each unit gets their own task bar as they work. The current issue with this right now is that you can't see when an incentive gets "finished", so I need to find a way to connect those. And a bunch of smaller changes.
 
-# September 24th
+# November 23rd
+After seeing a picture of another Mars game that uses a more pastel, softer artstyle, I actually came up with a vision for the game that I think looks better. The inspiration is a 3D game named "Mars First Logistics", and although I specifically liked the contour idea I didn't take other inspiration yet. After seeing that, I made some changes to the camera by adding scrolling and getting ready for selection, and then implemented basic perlin noise. I'm not gonna commit it now as of writing this because there are a few AI-generated patches I need to review/edit, but it works. 
+
+I like this approach to terrain much better since its a built in background and terrain feaure, also means I have to draw less 🎉🎉. Although, right now it is just purely perlin noise and I want it to be more varied (Its dense right now, I want to make it flatter regularly and only bring back this level of variation far from the map to make more challenging gp), but that's for another day.

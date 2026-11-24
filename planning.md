@@ -110,7 +110,10 @@ There can also be wild-card hazards that happen
 3. Dust devils, actually relatively slow moving but you'll have to move bots away if they don't have vision/cognition upgrades. 
 4. Volcanic eruptions. Every so often one of the volcanos that you have access to will erupt. You will have ample warning if you have a geothermal plant nearby anyways, so you have time to adapt to it and disassemble the plant for the energy quickly.
 
-## Emotional Twist
+## Emotional Twist (Spoilers)
+Cognition is going to be one of the most important upgrades that players make towards bots, initially disguised as a way to improve automation and make thinking easier amongst themselves. But eventually, the additional cognition will result in enlightenment / consciousness in the individual bots. It will be difficult to notice at first. Starting with a neural network upgrade and then intensifying further, they'll do things like refuse suicide missions, be less susceptible to manipulation, and even engage in mutiny and stuff (Look at hazards and danger section).
+
+As the game goes on, there's more of an emphasis that you have to save the robots too, not just yourself, and they'll use their newfound cognition to try and make you feel bad and make capacity for them. 
 
 
 
