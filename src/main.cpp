@@ -62,7 +62,7 @@ int main(void) {
     SetTargetFPS(60);
 
     Game game;
-    initMap(game.map, 2); 
+    initMap(game.map, 3); // Seed
     initCamera(game.camera);
 
     selectingOrNo = false;
@@ -77,7 +77,8 @@ int main(void) {
         }
 
         BeginDrawing();
-        ClearBackground(Color{25, 25, 25, 255});
+        ClearBackground(Color{206, 65, 33, 105});
+        // Use the normal color as the bg, just overlay the new drawing on top
 
         BeginMode2D(game.camera);
             drawBG(game.map, game.camera);

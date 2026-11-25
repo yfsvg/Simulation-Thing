@@ -41,8 +41,9 @@ struct GameMap {
     // Terrain height at every tile CORNER, normalized to 0..1.
     // There's one more row/column of corners than tiles, so use heightAt() to read it.
     std::vector<float> heightMap;
+    Texture2D terrainTexture = {};
 
-    // Contour segments grouped by tile: tile i owns [contourTileStart[i], contourTileStart[i + 1])
+    // Contour segments grouped by tile: tile i has [contourTileStart[i], contourTileStart[i + 1])
     std::vector<ContourSegment> contourSegments;
     std::vector<int> contourTileStart;
 

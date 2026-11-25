@@ -20,9 +20,14 @@ static const float contourInterval = 0.05f; // height difference between two lin
 static const int majorLineEvery = 5; // every Nth line is drawn thicker, like on a real topo map
 
 
-static const Color minorLineColor = {0, 0, 0, 150};
-static const Color majorLineColor = {0, 0, 0, 255};
+// lines are black, transparent behind the red/gradient martian bg
+static const Color minorLineColor = {0, 0, 0, 60};
+static const Color majorLineColor = {0, 0, 0, 110};
 
+static const Color terrainLow = {163, 42, 32, 255};
+static const Color terrainMid = {206, 65, 33, 255};
+static const Color terrainHigh = {247, 118, 34, 255};
+static const int terrainSteps = 9;
 
 
 
@@ -225,6 +230,46 @@ static void buildContours(GameMap& map) {
 }
 
 
+static Color mixColor(Color a, Color b, float t) {
+    return {
+        (unsigned char)(a.r + (b.r - a.r) * t),
+        (unsigned char)(a.g + (b.g - a.g) * t),
+        (unsigned char)(a.b + (b.b - a.b) * t),
+        255
+    };
+}
+
+// Height 0..1 in, flat band colour out
+static Color terrainColor(float height01) {
+    // Snap to the nearest of terrainSteps evenly spaced values: -1, -0.75, ..., 0, ..., 1
+    int step = (int)std::round(height01 * (terrainSteps - 1));
+    float h = (float)step / (terrainSteps - 1) * 2.0f - 1.0f;
+
+    // Below 0 mix between low and mid, above 0 between mid and high
+    if (h < 0.0f) return mixColor(terrainLow, terrainMid, h + 1.0f);
+    return mixColor(terrainMid, terrainHigh, h);
+}
+
+static void buildTerrainTexture(GameMap& map) {
+    std::vector<Color> pixels(map.rows * map.cols);
+
+    for (int row = 0; row < map.rows; row++) {
+        for (int col = 0; col < map.cols; col++) {
+            // A tile's height is the average of its 4 corners
+
+        
+
+            float h = (map.heightAt(row, col) + map.heightAt(row, col + 1) +
+                       map.heightAt(row + 1, col) + map.heightAt(row + 1, col + 1)) * 0.25f;
+            pixels[map.tileIndex(row, col)] = terrainColor(h);
+        }
+    }
+
+    Image image = {pixels.data(), map.cols, map.rows, 1, PIXELFORMAT_UNCOMPRESSED_R8G8B8A8};
+    map.terrainTexture = LoadTextureFromImage(image);
+    SetTextureFilter(map.terrainTexture, TEXTURE_FILTER_POINT); // hard edges between bands
+}
+
 
 
 
@@ -236,6 +281,7 @@ void initMap(GameMap& map, unsigned int seed) {
 
     buildHeightMap(map, seed);
     buildContours(map);
+    buildTerrainTexture(map);
 
     // Fog texture starts fully dark, gets filled in properly on the first drawBG
     Image fogImage = GenImageColor(map.cols, map.rows, BLANK);
@@ -270,6 +316,10 @@ void markExplored(GameMap& map, Vector2 position, int vision) {
 
 
 void drawBG(GameMap& map, const Camera2D& camera) {
+    DrawTexturePro(map.terrainTexture, {0, 0, (float)map.cols, (float)map.rows},
+                   {-map.width * 0.5f, -map.height * 0.5f, map.width, map.height}, {0, 0}, 0, WHITE);
+
+
     // Only draw the part of the map that's actually on screen.
     // Convert the screen corners into world space, then clamp to the map edges.
     Vector2 viewTopLeft = GetScreenToWorld2D({0, 0}, camera);
@@ -298,9 +348,10 @@ void drawBG(GameMap& map, const Camera2D& camera) {
             for (int i = map.contourTileStart[tile]; i < map.contourTileStart[tile + 1]; i++) {
                 const ContourSegment& seg = map.contourSegments[i];
 
-                if (seg.major) DrawLineEx(seg.a, seg.b, lineThickness * 2.0f, majorLineColor);
+                if (seg.major) DrawLineEx(seg.a, seg.b, lineThickness * 1.5f, majorLineColor);
                 else {
                     DrawLineEx(seg.a, seg.b, lineThickness, minorLineColor);
+                    // How do we blur?
                 }
             }
         }
