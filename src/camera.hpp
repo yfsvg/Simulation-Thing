@@ -4,4 +4,5 @@
 #include "environment.hpp"
 
 void initCamera(Camera2D& camera);
-void cameraMovement(Camera2D& camera, const GameMap& map);
+// allowDragPan: false while a hotbar tool is using the mouse. Keys and zoom always work
+void cameraMovement(Camera2D& camera, const GameMap& map, bool allowDragPan);

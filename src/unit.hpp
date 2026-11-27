@@ -30,6 +30,10 @@ class unit {
         void tickUpdate(float deltaTime, const std::vector<unit>& allUnits, GameMap& map);
         void draw() const;
 
+
+        // Player command: go to target, then idle around it
+        void moveTo(Vector2 target);
+
         Vector2 getPosition() const;
         int getID() const;
 

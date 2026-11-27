@@ -7,48 +7,117 @@
 #include "environment.hpp"
 #include "camera.hpp"
 #include "unit.hpp"
+#include "ui.hpp"
 
-
-bool selectingOrNo;
 
 // Pressing C makes units, adds them to the pile.
-// Hold 2 / 3 / 4 while pressing C to pick the type (see allUnitTypes), otherwise its a scout.
-
 static void spawnUnit(Game& game) {
     game.units.push_back(unit(game.nextUnitId++, (Vector2){0, 0}));
 }
 
+static void deselectAll(Game& game) {
+    for (unit& oneUnit : game.units) {
+        oneUnit.selected = false;
+    }
+}
+
+
+// Individual select: click a unit to select only that one
+static void handleIndivSelect(Game& game) {
+    if (!IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) return;
+
+    Vector2 mouseWorld = GetScreenToWorld2D(GetMousePosition(), game.camera);
+    deselectAll(game);
+    // Units are stored in ID order, so the first hit is the lowest ID
+    for (unit& oneUnit : game.units) {
+        if (std::fabs(oneUnit.position.x - mouseWorld.x) < 30 &&
+            std::fabs(oneUnit.position.y - mouseWorld.y) < 30) {
+            oneUnit.selected = true;
+            break;
+        }
+    }
+}
+
+
+
+
+// Swipe select: drag a box, everything inside it gets selected when you let go like in swipe select GD
+static void handleSwipeSelect(Game& game) {
+    if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
+        game.dragging = true;
+        game.dragStart = GetMousePosition();
+    }
+
+    if (game.dragging && IsMouseButtonReleased(MOUSE_BUTTON_LEFT)) {
+        game.dragging = false;
+        Vector2 cornerA = GetScreenToWorld2D(game.dragStart, game.camera);
+        Vector2 cornerB = GetScreenToWorld2D(GetMousePosition(), game.camera);
+        Rectangle box = rectFromCorners(cornerA, cornerB);
+
+
+        deselectAll(game);
+        for (unit& oneUnit : game.units) {
+            if (CheckCollisionPointRec(oneUnit.position, box)) {
+                oneUnit.selected = true;
+            }
+        }
+
+
+    }
+
+}
+
+
+
+static void toggleTool(Game& game, Tool tool) {
+    game.currentTool = (game.currentTool == tool) ? Tool::None : tool;
+    game.dragging = false;
+}
+
+// Sending units
+static void handleMoveOrder(Game& game) {
+    if (!IsMouseButtonPressed(MOUSE_BUTTON_RIGHT)) return;
+
+    Vector2 target = GetScreenToWorld2D(GetMousePosition(), game.camera);
+    for (unit& oneUnit : game.units) {
+        if (oneUnit.selected) {
+            oneUnit.moveTo(target);
+        }
+    }
+
+    //
+
+}
+
 
 static void handleInput(Game& game) {
-    
     if (IsKeyPressed(KEY_C)) {
         spawnUnit(game);
     }
 
-    if (IsKeyPressed(KEY_Z)) {
-        selectingOrNo = !selectingOrNo;
+    if (IsKeyPressed(KEY_ESCAPE)) {
+        deselectAll(game);
+        game.dragging = false;
     }
 
-    // Clicking on a unit and not in pan/zoom mode, if we're within a certain radius of some units then it picks the lowest value one
-    // Works similar to geometry dash selection
-    if (selectingOrNo) {
-        if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
-            Vector2 mouseWorld = GetScreenToWorld2D(GetMousePosition(), game.camera);
 
-            // Only select the first ID unit to pick one
-            // dont clear because you're supposed to be able to select more than one.
-            for (unit& oneUnit : game.units) {
-                if (std::fabs(oneUnit.position.x - mouseWorld.x) < 30 &&
-                    std::fabs(oneUnit.position.y - mouseWorld.y) < 30) {
-                    oneUnit.selected = true;
-                    break;
+    // number keys work like clicking the hotbar slots like in minecraft
+    if (IsKeyPressed(KEY_ONE)) toggleTool(game, Tool::IndivSelect);
+    if (IsKeyPressed(KEY_TWO)) toggleTool(game, Tool::SwipeSelect);
 
-                }
 
-            }
-        }
-    } else {
-        cameraMovement(game.camera, game.map);
+    bool overUI = mouseOverUI();
+    cameraMovement(game.camera, game.map, game.currentTool == Tool::None && !overUI);
+    if (overUI && !game.dragging) {
+        return;
+    }
+
+    handleMoveOrder(game);
+
+    switch (game.currentTool) {
+        case Tool::IndivSelect: handleIndivSelect(game); break;
+        case Tool::SwipeSelect: handleSwipeSelect(game); break;
+        default: break;
     }
 }
 
@@ -61,11 +130,13 @@ int main(void) {
     InitWindow(1200, 800, "Simulation");
     SetTargetFPS(60);
 
+    // raylib closes the window on Escape by default, but we use Escape to deselect
+    SetExitKey(KEY_NULL);
+
     Game game;
     initMap(game.map, 3); // Seed
     initCamera(game.camera);
-
-    selectingOrNo = false;
+    initUI();
 
     while (!WindowShouldClose()) {
         float deltaTime = GetFrameTime();
@@ -87,9 +158,13 @@ int main(void) {
             }
         EndMode2D();
 
+        // UI goes last so it sits on top of the map, in screen pixels
+        drawUI(game);
+
         EndDrawing();
     }
 
+    unloadUI();
     CloseWindow();
 
     return 0;

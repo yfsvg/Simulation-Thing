@@ -75,6 +75,18 @@ void unit::pickIdleGoal() {
 }
 
 
+
+
+// Moving the idle anchor is the whole command: the unit walks over, then wanders around it like usual.
+// The goal is a random spot near the target so a group spreads out instead of fighting over one point.
+void unit::moveTo(Vector2 target) {
+    idleAnchor = target;
+    pickIdleGoal();
+}
+
+
+
+
 void unit::tickUpdate(float deltaTime, const std::vector<unit>& allUnits, GameMap& map) {
     float dx = currentPositionalGoal.x - position.x;
     float dy = currentPositionalGoal.y - position.y;

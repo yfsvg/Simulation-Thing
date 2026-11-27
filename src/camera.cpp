@@ -21,7 +21,7 @@ void initCamera(Camera2D& camera) {
 
 
 
-void cameraMovement(Camera2D& camera, const GameMap& map) {
+void cameraMovement(Camera2D& camera, const GameMap& map, bool allowDragPan) {
     float dt = GetFrameTime();
 
     // Keep the camera target in the middle of the window, even after it's resized
@@ -34,7 +34,7 @@ void cameraMovement(Camera2D& camera, const GameMap& map) {
     if (IsKeyDown(KEY_D)) camera.target.x += cameraSpeed * dt;
 
     // Dragging the map with the mouse. Divided by zoom so the ground stays stuck under the cursor
-    if (IsMouseButtonDown(panButton)) {
+    if (allowDragPan && IsMouseButtonDown(panButton)) {
         Vector2 mouseDelta = GetMouseDelta();
         camera.target.x -= mouseDelta.x / camera.zoom;
         camera.target.y -= mouseDelta.y / camera.zoom;

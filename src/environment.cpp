@@ -178,7 +178,6 @@ static void buildTileContours(GameMap& map, int row, int col) {
     float lowest = std::min({hTL, hTR, hBR, hBL});
     float highest = std::max({hTL, hTR, hBR, hBL});
 
-
     // Only check the levels that actually fall inside this tile's height range
     int firstLevel = (int)std::ceil(lowest / contourInterval);
     int lastLevel = (int)std::floor(highest / contourInterval);
